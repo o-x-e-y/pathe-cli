@@ -106,6 +106,11 @@ async def test_film_showtimes_groups_by_date(client):
     assert "zondag 13 september 2026" in out
 
 
+async def test_film_links_the_film_page_under_the_title(client):
+    out = await queries.film_showtimes(client, "leviticus", [CINEMA], [SUNDAY, MONDAY])
+    assert out.splitlines()[2] == "https://www.pathe.nl/nl/films/leviticus-53403"
+
+
 async def test_film_showtimes_does_not_filter(client):
     """Asking for a title by name means that title, dub or not."""
     out = await queries.film_showtimes(client, "toy story 5", [CINEMA], [SUNDAY, MONDAY])
@@ -185,6 +190,11 @@ async def test_where_splits_mine_from_the_rest(client):
     assert "`pathe-arena`" in out.split("## Elders")[1]
 
 
+async def test_where_links_the_film_page_under_the_title(client):
+    out = await queries.where(client, "leviticus", FOUR, WEEK)
+    assert out.splitlines()[2] == "https://www.pathe.nl/nl/films/leviticus-53403"
+
+
 async def test_where_names_the_favourites_that_do_not_have_it(client):
     """An empty first section would be ambiguous -- no cinemas, or no
     favourites configured?"""
@@ -247,7 +257,7 @@ async def test_where_keeps_the_cinema_list_tight(client):
 # ------------------------------------------------------------------------ JSON
 
 SCREENING_KEYS = ["date", "start", "end", "hall", "formats", "version", "notes", "booking_url"]
-FILM_KEYS = ["slug", "title", "runtime_min", "rating", "genres", "directors", "strands",
+FILM_KEYS = ["slug", "title", "url", "runtime_min", "rating", "genres", "directors", "strands",
              "release", "coming_soon"]
 
 
@@ -421,6 +431,11 @@ async def test_info_prints_the_details(client):
     assert "popcornbucket" not in out and "21448" not in out, "no extraInformation or counts"
     assert "show:spider-man-brand-new-day-48103" in client.calls
     assert not client.showtime_calls
+
+
+async def test_info_links_the_film_page_under_the_title(client):
+    out = await queries.film_info(client, "spider-man")
+    assert out.splitlines()[2] == "https://www.pathe.nl/nl/films/spider-man-brand-new-day-48103"
 
 
 async def test_info_prefers_the_dutch_trailer(client):

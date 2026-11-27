@@ -74,7 +74,7 @@ booking URL `--links` prints (the API's `refCmd`), or at pathe.nl.
 
 ## Working on it
 
-`nix develop` then `pytest`. The suite is 289 tests and entirely offline —
+`nix develop` then `pytest`. The suite is 298 tests and entirely offline —
 `tests/conftest.py` serves fixtures recorded from the live API on 2026-09-09
 (the `tests/fixtures/show/` ones on 2026-11-20).
 Re-record by fetching the same paths if the shapes change.

@@ -90,6 +90,10 @@ def cinema_rows(entries):
     ]
 
 
+def film_url(film):
+    return f"https://www.pathe.nl/nl/films/{film.slug}"
+
+
 def film_line(film, formats=(), version=""):
     """The metadata line under a title: runtime first, then how it is being
     projected, then who it is for."""
@@ -290,7 +294,8 @@ def film(result, links=False):
             blocks.append("\n".join([heading, *screening_rows(cell.screenings, links=links)]))
         sections.append(section(cinema["name"], blocks))
     note = "  ".join(n for n in (result["filtered"].summary(), _also_found(result["also_found"])) if n)
-    return f"# {found.title}\n{film_line(found)}\n\n" + document(sections, note=note)
+    header = f"# {found.title}\n{film_line(found)}\n{film_url(found)}"
+    return header + "\n\n" + document(sections, note=note)
 
 
 def where(result):
@@ -299,7 +304,7 @@ def where(result):
         return _search_miss(result["query"])
     header = (
         f"# {found.title} — {result['cinema_count']} van {result['total_cinemas']} bioscopen\n"
-        f"{film_line(found)}"
+        f"{film_line(found)}\n{film_url(found)}"
     )
     note = _also_found(result["also_found"])
     if not result["cinema_count"]:
@@ -367,7 +372,7 @@ def info(result):
         facts.append(f"kijkwijzer: {', '.join(details['content_warnings'])}")
     if details and details["trailer_url"]:
         facts.append(f"trailer: {details['trailer_url']}")
-    parts = [f"# {found.title}\n{film_line(found)}"]
+    parts = [f"# {found.title}\n{film_line(found)}\n{film_url(found)}"]
     if facts:
         parts.append("\n".join(facts))
     if details is None:
@@ -414,6 +419,7 @@ def film_json(film, strands=None):
     return {
         "slug": film.slug,
         "title": film.title,
+        "url": film_url(film),
         "runtime_min": film.duration or None,
         "rating": film.rating or None,
         "genres": list(film.genres),

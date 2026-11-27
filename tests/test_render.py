@@ -208,7 +208,8 @@ def test_screening_json_keeps_dates_and_nulls_a_missing_link():
 def test_film_json_shape():
     got = render.film_json(film(directors=("A", "B"), strand="Classics"))
     assert got == {
-        "slug": "x-1", "title": "Testfilm", "runtime_min": 100, "rating": "-12 jaar",
+        "slug": "x-1", "title": "Testfilm", "url": "https://www.pathe.nl/nl/films/x-1",
+        "runtime_min": 100, "rating": "-12 jaar",
         "genres": ["Drama"], "directors": ["A", "B"], "strands": ["Classics"],
         "release": None, "coming_soon": False,
     }
