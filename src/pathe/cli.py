@@ -56,8 +56,9 @@ def _parse_date(value, today=None):
         return _date_from(value, today).isoformat()
     except ValueError:
         pass
-    message = (f"onbegrijpelijke datum: {value!r} "
-               "(verwacht JJJJ-MM-DD, MM-DD, DD, today, tomorrow of +N)")
+    message = (
+        f"onbegrijpelijke datum: {value!r} (verwacht JJJJ-MM-DD, MM-DD, DD, today, tomorrow of +N)"
+    )
     swapped = "-".join(reversed(value.split("-")))
     try:
         message += f"; bedoel je {_date_from(swapped, today).isoformat()}?"
@@ -214,22 +215,46 @@ def _global_flags():
     subcommand survive the subparser's own parse.
     """
     p = argparse.ArgumentParser(add_help=False)
-    p.add_argument("--cinemas", "-c", default=argparse.SUPPRESS,
-                   help="komma-gescheiden slugs (default: config)")
-    p.add_argument("--favorites", "-f", action="store_true", default=argparse.SUPPRESS,
-                   help="gebruik je favorieten uit settings.json")
-    p.add_argument("--no-cache", action="store_true", default=argparse.SUPPRESS,
-                   help="negeer de schijfcache")
-    p.add_argument("--clear-cache", action="store_true", default=argparse.SUPPRESS,
-                   help="leeg de cache en stop")
-    p.add_argument("--include-dubs", action="store_true", default=argparse.SUPPRESS,
-                   help="toon nagesynchroniseerde versies")
-    p.add_argument("--include-kids", action="store_true", default=argparse.SUPPRESS,
-                   help="toon kinderfilms")
-    p.add_argument("--all", action="store_true", default=argparse.SUPPRESS,
-                   help="geen filters (dubs + kinderfilms)")
-    p.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
-                   help="JSON in plaats van Markdown")
+    p.add_argument(
+        "--cinemas",
+        "-c",
+        default=argparse.SUPPRESS,
+        help="komma-gescheiden slugs (default: config)",
+    )
+    p.add_argument(
+        "--favorites",
+        "-f",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="gebruik je favorieten uit settings.json",
+    )
+    p.add_argument(
+        "--no-cache", action="store_true", default=argparse.SUPPRESS, help="negeer de schijfcache"
+    )
+    p.add_argument(
+        "--clear-cache",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="leeg de cache en stop",
+    )
+    p.add_argument(
+        "--include-dubs",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="toon nagesynchroniseerde versies",
+    )
+    p.add_argument(
+        "--include-kids", action="store_true", default=argparse.SUPPRESS, help="toon kinderfilms"
+    )
+    p.add_argument(
+        "--all",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="geen filters (dubs + kinderfilms)",
+    )
+    p.add_argument(
+        "--json", action="store_true", default=argparse.SUPPRESS, help="JSON in plaats van Markdown"
+    )
     return p
 
 
@@ -238,12 +263,19 @@ def _screening_flags():
     same reason as `_global_flags`; these exist only after the subcommand, so
     their defaults are ordinary ones."""
     p = argparse.ArgumentParser(add_help=False)
-    p.add_argument("--links", action="store_true",
-                   help="boekingslink achter elke voorstelling")
-    p.add_argument("--starts-after", type=_parse_time, metavar="UU:MM",
-                   help="alleen voorstellingen die om of na UU:MM beginnen")
-    p.add_argument("--ends-before", type=_parse_time, metavar="UU:MM",
-                   help="alleen voorstellingen die om of voor UU:MM afgelopen zijn")
+    p.add_argument("--links", action="store_true", help="boekingslink achter elke voorstelling")
+    p.add_argument(
+        "--starts-after",
+        type=_parse_time,
+        metavar="UU:MM",
+        help="alleen voorstellingen die om of na UU:MM beginnen",
+    )
+    p.add_argument(
+        "--ends-before",
+        type=_parse_time,
+        metavar="UU:MM",
+        help="alleen voorstellingen die om of voor UU:MM afgelopen zijn",
+    )
     return p
 
 
@@ -261,8 +293,9 @@ def build_parser():
         # Attaching the global flags here too is what makes the natural
         # `pathe programme -c helmond` work as well as `pathe -c helmond programme`.
         parents = [_global_flags(), *([_screening_flags()] if screenings else [])]
-        return sub.add_parser(name, parents=parents, help=help,
-                              formatter_class=argparse.RawDescriptionHelpFormatter)
+        return sub.add_parser(
+            name, parents=parents, help=help, formatter_class=argparse.RawDescriptionHelpFormatter
+        )
 
     add("cinemas", "alle Pathé-bioscopen met hun formaten")
 
@@ -270,7 +303,9 @@ def build_parser():
     p.add_argument("slug", help="bioscoop, met of zonder `pathe-`")
 
     p = add("programme", "programma van een dag", screenings=True)
-    p.add_argument("date", nargs="?", default="today", help="JJJJ-MM-DD, MM-DD, DD, today, tomorrow, +N")
+    p.add_argument(
+        "date", nargs="?", default="today", help="JJJJ-MM-DD, MM-DD, DD, today, tomorrow, +N"
+    )
 
     p = add("film", "speeltijden van één film over een periode", screenings=True)
     p.add_argument("query", help="titel (of deel daarvan)")
@@ -287,8 +322,11 @@ def build_parser():
     p.add_argument("--days", type=int, default=DEFAULT_HORIZON_DAYS)
     p.add_argument("--from", dest="start", default="today")
 
-    for name, days in (("arthouse", DEFAULT_HORIZON_DAYS), ("pride", 90),
-                       ("classics", DEFAULT_HORIZON_DAYS)):
+    for name, days in (
+        ("arthouse", DEFAULT_HORIZON_DAYS),
+        ("pride", 90),
+        ("classics", DEFAULT_HORIZON_DAYS),
+    ):
         p = add(name, f"alias voor `tagged {name}`", screenings=True)
         p.add_argument("--days", type=int, default=days)
         p.add_argument("--from", dest="start", default="today")
@@ -314,6 +352,8 @@ def parse_args(argv=None):
     for name, value in GLOBAL_DEFAULTS.items():
         args.__dict__.setdefault(name, value)
     return args
+
+
 async def _dispatch(args, client):
     flags = {
         "include_dubs": args.include_dubs or args.all,
@@ -331,8 +371,9 @@ async def _dispatch(args, client):
     if command == "info":
         return await queries.film_info(client, args.query, as_json=as_json)
     if command == "upcoming":
-        return await queries.upcoming(client, args.limit, include_dubs=flags["include_dubs"],
-                                      as_json=as_json)
+        return await queries.upcoming(
+            client, args.limit, include_dubs=flags["include_dubs"], as_json=as_json
+        )
     if command == "cinema":
         found, unknown = resolve([args.slug], [c["slug"] for c in await client.cinemas()])
         if unknown or not found:
@@ -350,9 +391,7 @@ async def _dispatch(args, client):
     known = [c["slug"] for c in await client.cinemas()]
     cinemas, unknown = resolve(requested, known)
     if unknown:
-        raise PatheError(
-            f"onbekende bioscoop: {', '.join(unknown)} (zie `pathe cinemas`)"
-        )
+        raise PatheError(f"onbekende bioscoop: {', '.join(unknown)} (zie `pathe cinemas`)")
     if not cinemas:
         raise PatheError("geen bioscopen opgegeven")
 
@@ -371,8 +410,9 @@ async def _dispatch(args, client):
         # `where` reuses the resolved set as its "Jouw bioscopen" list, so
         # `-c breda,nijmegen` asks the same question about a different pair.
         dates = date_range(args.days, dt.date.fromisoformat(_parse_date(args.start)))
-        return await queries.where(client, args.query, cinemas, dates,
-                                   only_favorites=args.favorites, as_json=as_json)
+        return await queries.where(
+            client, args.query, cinemas, dates, only_favorites=args.favorites, as_json=as_json
+        )
     if command in ("tagged", "arthouse", "pride", "classics"):
         tag = {
             "arthouse": "in-the-picture",
@@ -385,6 +425,8 @@ async def _dispatch(args, client):
         dates = date_range(args.days, dt.date.fromisoformat(_parse_date(args.start)))
         return await queries.new(client, cinemas, dates, **flags, **shown)
     raise AssertionError(f"unhandled command {command!r}")
+
+
 async def _run(args):
     cache = Cache(enabled=not args.no_cache)
     async with PatheClient(cache=cache) as client:

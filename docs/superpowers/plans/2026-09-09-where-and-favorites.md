@@ -594,10 +594,12 @@ def test_date_span_counts_days_when_the_run_has_gaps():
 def test_cinema_rows_align_the_spans():
     from pathe import render
 
-    rows = render.cinema_rows([
-        ("pathe-arena", "Pathé Arena", ["2026-09-09"]),
-        ("pathe-zwolle", "Pathé Zwolle Lang", ["2026-09-09"]),
-    ])
+    rows = render.cinema_rows(
+        [
+            ("pathe-arena", "Pathé Arena", ["2026-09-09"]),
+            ("pathe-zwolle", "Pathé Zwolle Lang", ["2026-09-09"]),
+        ]
+    )
     assert rows[0] == "  `pathe-arena`\n     Pathé Arena        wo 9 sep"
     assert rows[1] == "  `pathe-zwolle`\n     Pathé Zwolle Lang  wo 9 sep"
 
@@ -619,8 +621,18 @@ In `src/pathe/render.py`, add `SHORT_MONTHS` under `MONTHS`:
 
 ```python
 SHORT_MONTHS = [
-    "jan", "feb", "mrt", "apr", "mei", "jun",
-    "jul", "aug", "sep", "okt", "nov", "dec",
+    "jan",
+    "feb",
+    "mrt",
+    "apr",
+    "mei",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "okt",
+    "nov",
+    "dec",
 ]
 ```
 
@@ -668,8 +680,7 @@ def cinema_rows(entries):
     """
     width = max((len(name) for _, name, _ in entries), default=0)
     return [
-        f"  `{slug}`\n     {name.ljust(width)}  {date_span(days)}"
-        for slug, name, days in entries
+        f"  `{slug}`\n     {name.ljust(width)}  {date_span(days)}" for slug, name, days in entries
     ]
 ```
 
@@ -820,7 +831,7 @@ def _cinema_cities(cinemas_payload):
 
 def _short(slug):
     """`pathe-helmond` -> `helmond`. For prose, where the prefix is noise."""
-    return slug[len("pathe-"):] if slug.startswith("pathe-") else slug
+    return slug[len("pathe-") :] if slug.startswith("pathe-") else slug
 ```
 
 and add after `film_showtimes`:
@@ -963,8 +974,13 @@ Add to `GLOBAL_DEFAULTS`, after `"cinemas": None,`:
 Add to `_global_flags()`, after the `--cinemas` argument:
 
 ```python
-    p.add_argument("--favorites", "-f", action="store_true", default=argparse.SUPPRESS,
-                   help="gebruik je favorieten uit settings.json")
+p.add_argument(
+    "--favorites",
+    "-f",
+    action="store_true",
+    default=argparse.SUPPRESS,
+    help="gebruik je favorieten uit settings.json",
+)
 ```
 
 Change the config import to pull the new function under a non-colliding name:
@@ -1003,10 +1019,9 @@ In `_dispatch`, replace the `requested = ...` line with:
 and add the dispatch branch after the `film` one:
 
 ```python
-    if command == "where":
-        dates = date_range(args.days, dt.date.fromisoformat(_parse_date(args.start)))
-        return await queries.where(client, args.query, cinemas, dates,
-                                   only_favorites=args.favorites)
+if command == "where":
+    dates = date_range(args.days, dt.date.fromisoformat(_parse_date(args.start)))
+    return await queries.where(client, args.query, cinemas, dates, only_favorites=args.favorites)
 ```
 
 `where` reuses the resolved `cinemas` as its "Jouw bioscopen" list, so

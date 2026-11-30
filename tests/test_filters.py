@@ -24,7 +24,7 @@ class Entry:
         "Disney's Hexed (NL)",
         "Het Vergeten Eiland (Nederlandse versie)",
         "iets (  Nederlands   gesproken  )",  # tolerant of stray whitespace
-        "iets (nl)",                           # and of case
+        "iets (nl)",  # and of case
     ],
 )
 def test_recognises_dubs(title):
@@ -97,6 +97,8 @@ def test_include_flags_disable_each_rule():
     kept, dropped = filters.apply(entries, include_dubs=True, include_kids=True)
     assert len(kept) == 3
     assert not dropped
+
+
 def test_summary_is_empty_when_nothing_dropped():
     _, dropped = filters.apply([Entry("Fuori")])
     assert not dropped
@@ -122,16 +124,18 @@ def test_every_catalogue_dub_is_caught():
     dubbed entries and nothing else."""
     titles = [s["title"] for s in load("shows.json")["shows"]]
     flagged = sorted(t for t in titles if filters.is_dub(t))
-    assert flagged == sorted([
-        "Disney's Hexed (NL)",
-        "Het Vergeten Eiland (Nederlandse versie)",
-        "Hotel Transylvania (NL) (2012)",
-        "Minions & Monsters (NL)",
-        "Paw Patrol: De Dinofilm (Nederlands gesproken)",
-        "The Cat in the Hat (NL)",
-        "Toy Story 5 (Nederlandse versie)",
-        "Vaiana (2026) (Nederlands gesproken)",
-    ])
+    assert flagged == sorted(
+        [
+            "Disney's Hexed (NL)",
+            "Het Vergeten Eiland (Nederlandse versie)",
+            "Hotel Transylvania (NL) (2012)",
+            "Minions & Monsters (NL)",
+            "Paw Patrol: De Dinofilm (Nederlands gesproken)",
+            "The Cat in the Hat (NL)",
+            "Toy Story 5 (Nederlandse versie)",
+            "Vaiana (2026) (Nederlands gesproken)",
+        ]
+    )
 
 
 def test_summary_dedupes_across_cinemas():
@@ -146,6 +150,7 @@ def test_summary_dedupes_across_cinemas():
 
 # ----------------------------------------------------------------- time window
 
+
 def _cell(*spans, date="2026-09-13"):
     """A cell whose screenings run over `spans` of (start, end) datetimes."""
     import datetime as dt
@@ -156,8 +161,17 @@ def _cell(*spans, date="2026-09-13"):
         return dt.datetime.fromisoformat(text) if text else None
 
     screenings = [
-        Screening(start=s[11:16], end=(e or "")[11:16], formats=(), version="", hall="",
-                  notes=(), status="", starts_at=at(s), ends_at=at(e))
+        Screening(
+            start=s[11:16],
+            end=(e or "")[11:16],
+            formats=(),
+            version="",
+            hall="",
+            notes=(),
+            status="",
+            starts_at=at(s),
+            ends_at=at(e),
+        )
         for s, e in spans
     ]
     return Cell(date=date, cinema="c", film=Film(slug="x-1", title="X"), screenings=screenings)
@@ -174,12 +188,15 @@ EVENING = ("2026-09-13 19:00", "2026-09-13 21:00")
 LATE = ("2026-09-13 22:00", "2026-09-14 00:40")
 
 
-@pytest.mark.parametrize("bounds, kept", [
-    ({"starts_after": "19:00"}, 1),
-    ({"starts_after": "19:01"}, 0),
-    ({"ends_before": "21:00"}, 1),
-    ({"ends_before": "20:59"}, 0),
-])
+@pytest.mark.parametrize(
+    "bounds, kept",
+    [
+        ({"starts_after": "19:00"}, 1),
+        ({"starts_after": "19:01"}, 0),
+        ({"ends_before": "21:00"}, 1),
+        ({"ends_before": "20:59"}, 0),
+    ],
+)
 def test_window_bounds_are_inclusive(bounds, kept):
     cell = _cell(EVENING)
     removed = filters.window([cell], **{k: _hm(v) for k, v in bounds.items()})
@@ -228,8 +245,10 @@ def test_the_window_count_alone_makes_filtered_truthy():
     assert filters.Filtered(outside_window=1).summary() == (
         "gefilterd: 1 voorstelling buiten het tijdvenster"
     )
-    assert filters.Filtered(outside_window=12).summary().endswith(
-        "12 voorstellingen buiten het tijdvenster"
+    assert (
+        filters.Filtered(outside_window=12)
+        .summary()
+        .endswith("12 voorstellingen buiten het tijdvenster")
     )
 
 

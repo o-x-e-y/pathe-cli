@@ -9,7 +9,13 @@ from pathe.catalogue import Film, parse_screenings
 
 
 def film(**kw):
-    base = {"slug": "x-1", "title": "Testfilm", "duration": 100, "genres": ("Drama",), "rating": "-12 jaar"}
+    base = {
+        "slug": "x-1",
+        "title": "Testfilm",
+        "duration": 100,
+        "genres": ("Drama",),
+        "rating": "-12 jaar",
+    }
     base.update(kw)
     return Film(**base)
 
@@ -71,7 +77,9 @@ def test_document_is_stable_across_calls():
     """Same input twice, byte-identical output. This is the property that lets
     output be pasted somewhere without drifting between runs."""
     screenings = parse_screenings(load("showtimes-spider-arena.json"))
-    build = lambda: render.document([render.section("H", ["\n".join(render.screening_rows(screenings))])])
+    build = lambda: render.document(
+        [render.section("H", ["\n".join(render.screening_rows(screenings))])]
+    )
     assert build() == build()
 
 
@@ -97,6 +105,7 @@ def test_cell_block_puts_metadata_under_the_title():
 def test_cell_block_format_union_is_ordered():
     """The header lists every format the day offers, in table order, so it does
     not reshuffle when the API returns screenings in a different sequence."""
+
     class Cell:
         title = "T"
         film = film(duration=145)
@@ -140,10 +149,12 @@ def test_date_span_counts_days_when_the_run_has_gaps():
 def test_cinema_rows_align_the_spans():
     from pathe import render
 
-    rows = render.cinema_rows([
-        ("pathe-arena", "Pathé Arena", ["2026-09-09"]),
-        ("pathe-zwolle", "Pathé Zwolle Lang", ["2026-09-09"]),
-    ])
+    rows = render.cinema_rows(
+        [
+            ("pathe-arena", "Pathé Arena", ["2026-09-09"]),
+            ("pathe-zwolle", "Pathé Zwolle Lang", ["2026-09-09"]),
+        ]
+    )
     assert rows[0] == "  `pathe-arena`\n     Pathé Arena        wo 9 sep"
     assert rows[1] == "  `pathe-zwolle`\n     Pathé Zwolle Lang  wo 9 sep"
 
@@ -170,19 +181,30 @@ def test_links_off_is_the_old_layout():
 
 
 def test_a_screening_without_a_url_gets_no_link():
-    screenings = parse_screenings([
-        {"time": "2026-09-13 19:00:00", "endTime": "2026-09-13 21:00:00",
-         "auditoriumName": "1", "refCmd": "https://s.pathe.nl/a"},
-        {"time": "2026-09-13 21:30:00", "endTime": "2026-09-13 23:30:00",
-         "auditoriumName": "1"},
-    ])
+    screenings = parse_screenings(
+        [
+            {
+                "time": "2026-09-13 19:00:00",
+                "endTime": "2026-09-13 21:00:00",
+                "auditoriumName": "1",
+                "refCmd": "https://s.pathe.nl/a",
+            },
+            {
+                "time": "2026-09-13 21:30:00",
+                "endTime": "2026-09-13 23:30:00",
+                "auditoriumName": "1",
+            },
+        ]
+    )
     with_link, without = render.screening_rows(screenings, links=True)
     assert with_link.endswith("https://s.pathe.nl/a")
     assert without == "  21:30–23:30  —  zaal 1"
 
 
 def test_plain_text_strips_markup():
-    markup = "<p><strong>Adres</strong>&nbsp;Steenweg 1<br />\r\nTarief &euro; 2,50</p><p>&nbsp;</p>"
+    markup = (
+        "<p><strong>Adres</strong>&nbsp;Steenweg 1<br />\r\nTarief &euro; 2,50</p><p>&nbsp;</p>"
+    )
     assert render.plain_text(markup) == "Adres: Steenweg 1\nTarief € 2,50"
     assert render.plain_text(None) == ""
 
@@ -193,25 +215,41 @@ def test_json_conventions():
 
 
 def test_screening_json_keeps_dates_and_nulls_a_missing_link():
-    (late,) = parse_screenings([
-        {"time": "2026-09-13 22:00:00", "endTime": "2026-09-14 00:40:00"},
-    ])
+    (late,) = parse_screenings(
+        [
+            {"time": "2026-09-13 22:00:00", "endTime": "2026-09-14 00:40:00"},
+        ]
+    )
     got = render.screening_json(late)
     assert got["date"] == "2026-09-13"
     assert got["start"] == "2026-09-13T22:00"
     assert got["end"] == "2026-09-14T00:40"
     assert got["booking_url"] is None
-    assert list(got) == ["date", "start", "end", "hall", "formats", "version", "notes",
-                         "booking_url"]
+    assert list(got) == [
+        "date",
+        "start",
+        "end",
+        "hall",
+        "formats",
+        "version",
+        "notes",
+        "booking_url",
+    ]
 
 
 def test_film_json_shape():
     got = render.film_json(film(directors=("A", "B"), strand="Classics"))
     assert got == {
-        "slug": "x-1", "title": "Testfilm", "url": "https://www.pathe.nl/nl/films/x-1",
-        "runtime_min": 100, "rating": "-12 jaar",
-        "genres": ["Drama"], "directors": ["A", "B"], "strands": ["Classics"],
-        "release": None, "coming_soon": False,
+        "slug": "x-1",
+        "title": "Testfilm",
+        "url": "https://www.pathe.nl/nl/films/x-1",
+        "runtime_min": 100,
+        "rating": "-12 jaar",
+        "genres": ["Drama"],
+        "directors": ["A", "B"],
+        "strands": ["Classics"],
+        "release": None,
+        "coming_soon": False,
     }
     assert render.film_json(Film(slug="a-1", title="A"))["runtime_min"] is None
 
@@ -222,33 +260,47 @@ def test_plain_text_keeps_a_label_apart_from_its_text():
     helmond = next(c for c in load("cinemas.json") if c["slug"] == "pathe-helmond")
     parking, support, _ = (s["description"] for s in helmond["services"])
     assert render.plain_text(parking).splitlines() == [
-        ("1. Parkeergarage Boscotondo: Het tarief is € 2,50 per uur."
-         " Het dagtarief is € 15,50 per dag."),
-        ("Gehandicaptenparkeerplaats: De dichtstbijzijnde gehandicaptenparkeerplaats vind je op"
-         " het Frans Jospeh van Thielpark."),
+        (
+            "1. Parkeergarage Boscotondo: Het tarief is € 2,50 per uur."
+            " Het dagtarief is € 15,50 per dag."
+        ),
+        (
+            "Gehandicaptenparkeerplaats: De dichtstbijzijnde gehandicaptenparkeerplaats vind je op"
+            " het Frans Jospeh van Thielpark."
+        ),
         "Adres: Frans Joseph van Thielpark 1",
         "Tarief: € 2,50",
-        ("2. Parkeerplaats Hotel West Ende: Het tarief voor het parkeren bedraagt € 2,- per uur"
-         " (of 4 uur gratis bij deelname Filmdiner)."),
+        (
+            "2. Parkeerplaats Hotel West Ende: Het tarief voor het parkeren bedraagt € 2,- per uur"
+            " (of 4 uur gratis bij deelname Filmdiner)."
+        ),
         "Adres: Steenweg 1",
     ]
     lines = render.plain_text(support).splitlines()
     assert lines[:2] == [
         "Rolstoelmogelijkheden",
-        ("Alle zalen zijn rolstoeltoegankelijk en gelijkvloers (via lift) te bereiken."
-         " Rolstoelvriendelijk toilet aanwezig."),
+        (
+            "Alle zalen zijn rolstoeltoegankelijk en gelijkvloers (via lift) te bereiken."
+            " Rolstoelvriendelijk toilet aanwezig."
+        ),
     ], "a heading already on its own line stays there"
     assert "Binnen 48 uur worden gevonden voorwerpen op ILost.co gezet." in lines, (
         "bold or linked words inside a sentence stay inline"
     )
 
 
-@pytest.mark.parametrize("markup, expected", [
-    ("<p><strong>3.</strong><strong>P+R Noord</strong>&nbsp;Vanaf hier</p>", "3. P+R Noord: Vanaf hier"),
-    ("<p><strong>Plaats</strong>:&nbsp;De dichtstbijzijnde</p>", "Plaats: De dichtstbijzijnde"),
-    ("<p><strong>Plaats</strong><strong>:</strong>&nbsp;De</p>", "Plaats: De"),
-    ("<p><strong>Plek vinden?</strong>&nbsp;Kijk hier</p>", "Plek vinden? Kijk hier"),
-    ("<p><strong>Gratis</strong></p>", "Gratis"),
-])
+@pytest.mark.parametrize(
+    "markup, expected",
+    [
+        (
+            "<p><strong>3.</strong><strong>P+R Noord</strong>&nbsp;Vanaf hier</p>",
+            "3. P+R Noord: Vanaf hier",
+        ),
+        ("<p><strong>Plaats</strong>:&nbsp;De dichtstbijzijnde</p>", "Plaats: De dichtstbijzijnde"),
+        ("<p><strong>Plaats</strong><strong>:</strong>&nbsp;De</p>", "Plaats: De"),
+        ("<p><strong>Plek vinden?</strong>&nbsp;Kijk hier</p>", "Plek vinden? Kijk hier"),
+        ("<p><strong>Gratis</strong></p>", "Gratis"),
+    ],
+)
 def test_plain_text_label_edge_cases(markup, expected):
     assert render.plain_text(markup) == expected

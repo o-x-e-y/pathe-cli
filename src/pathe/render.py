@@ -20,13 +20,33 @@ from .filters import Filtered
 
 DAYS = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
 MONTHS = [
-    "januari", "februari", "maart", "april", "mei", "juni",
-    "juli", "augustus", "september", "oktober", "november", "december",
+    "januari",
+    "februari",
+    "maart",
+    "april",
+    "mei",
+    "juni",
+    "juli",
+    "augustus",
+    "september",
+    "oktober",
+    "november",
+    "december",
 ]
 
 SHORT_MONTHS = [
-    "jan", "feb", "mrt", "apr", "mei", "jun",
-    "jul", "aug", "sep", "okt", "nov", "dec",
+    "jan",
+    "feb",
+    "mrt",
+    "apr",
+    "mei",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "okt",
+    "nov",
+    "dec",
 ]
 
 SEP = " · "
@@ -85,8 +105,7 @@ def cinema_rows(entries):
     """
     width = max((len(name) for _, name, _ in entries), default=0)
     return [
-        f"  `{slug}`\n     {name.ljust(width)}  {date_span(days)}"
-        for slug, name, days in entries
+        f"  `{slug}`\n     {name.ljust(width)}  {date_span(days)}" for slug, name, days in entries
     ]
 
 
@@ -144,11 +163,13 @@ def screening_rows(screenings, show_version=None, links=False):
         span = f"{s.start}–{s.end}" if s.end else s.start
         fmt = " ".join(s.formats) if s.formats else NO_FORMAT
         extra = [
-            b for b in (
+            b
+            for b in (
                 s.version if show_version else "",
                 f"zaal {s.hall}" if s.hall else "",
                 *s.notes,
-            ) if b
+            )
+            if b
         ]
         rows.append((span, fmt, SEP.join(extra), s.booking_url))
     if not rows:
@@ -198,8 +219,12 @@ def plain_text(markup):
     rather than vanishing into the sentence when the tags go.
     """
     text = re.sub(r"<br\s*/?>|</?p>", "\n", markup or "", flags=re.IGNORECASE)
-    text = re.sub(r"^[^\S\n]*((?:<strong>[^<]*</strong>)+)(.*)$", _label, text,
-                  flags=re.IGNORECASE | re.MULTILINE)
+    text = re.sub(
+        r"^[^\S\n]*((?:<strong>[^<]*</strong>)+)(.*)$",
+        _label,
+        text,
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
     text = html.unescape(re.sub(r"<[^>]+>", "", text))
     lines = (" ".join(line.split()) for line in text.splitlines())
     return "\n".join(line for line in lines if line)
@@ -239,6 +264,7 @@ def _short(slug):
 
 
 # ------------------------------------------------------------ one per command
+
 
 def cinemas(result):
     by_city = {}
@@ -293,7 +319,9 @@ def film(result, links=False):
                 heading += f"  {marks}"
             blocks.append("\n".join([heading, *screening_rows(cell.screenings, links=links)]))
         sections.append(section(cinema["name"], blocks))
-    note = "  ".join(n for n in (result["filtered"].summary(), _also_found(result["also_found"])) if n)
+    note = "  ".join(
+        n for n in (result["filtered"].summary(), _also_found(result["also_found"])) if n
+    )
     header = f"# {found.title}\n{film_line(found)}\n{film_url(found)}"
     return header + "\n\n" + document(sections, note=note)
 
@@ -333,11 +361,15 @@ def strand(result, links=False):
         blocks = []
         for cell in cinema["films"]:
             union, version = block_meta(cell.screenings)
-            blocks.append("\n".join([
-                f"**{dutch_date(cell.date)}** — {cell.film.title}",
-                film_line(cell.film, union, version),
-                *screening_rows(cell.screenings, links=links),
-            ]))
+            blocks.append(
+                "\n".join(
+                    [
+                        f"**{dutch_date(cell.date)}** — {cell.film.title}",
+                        film_line(cell.film, union, version),
+                        *screening_rows(cell.screenings, links=links),
+                    ]
+                )
+            )
         sections.append(section(f"{result['strand']} — {cinema['name']}", blocks))
     return document(sections, note=result["filtered"].summary())
 
@@ -412,6 +444,7 @@ def cinema(result):
 
 # ------------------------------------------------------------------------ JSON
 
+
 def film_json(film, strands=None):
     if strands is None:
         own = film.strand or film.label
@@ -449,15 +482,21 @@ def screening_json(s):
 
 def _jsonable(obj):
     if isinstance(obj, Cell):
-        return {"date": obj.date, "film": film_json(obj.film, obj.strands),
-                "screenings": obj.screenings}
+        return {
+            "date": obj.date,
+            "film": film_json(obj.film, obj.strands),
+            "screenings": obj.screenings,
+        }
     if isinstance(obj, Film):
         return film_json(obj)
     if isinstance(obj, Screening):
         return screening_json(obj)
     if isinstance(obj, Filtered):
-        return {"dubs": sorted(set(obj.dubs)), "kids": sorted(set(obj.kids)),
-                "outside_time_window": obj.outside_window}
+        return {
+            "dubs": sorted(set(obj.dubs)),
+            "kids": sorted(set(obj.kids)),
+            "outside_time_window": obj.outside_window,
+        }
     raise TypeError(f"not JSON-renderable: {type(obj).__name__}")
 
 

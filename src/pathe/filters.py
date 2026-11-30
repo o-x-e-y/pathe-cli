@@ -53,6 +53,7 @@ class Filtered:
             parts.append(f"{self.outside_window} {noun} buiten het tijdvenster")
         return "gefilterd: " + "; ".join(parts) if parts else ""
 
+
 def apply(entries, *, include_dubs=False, include_kids=False):
     """Split `entries` into (kept, Filtered).
 
@@ -86,7 +87,8 @@ def window(cells, *, starts_after=None, ends_before=None):
     for cell in cells:
         midnight = dt.datetime.fromisoformat(cell.date)
         kept = [
-            s for s in cell.screenings
+            s
+            for s in cell.screenings
             if (starts_after is None or (s.starts_at and s.starts_at >= midnight + starts_after))
             and (ends_before is None or (s.ends_at and s.ends_at <= midnight + ends_before))
         ]

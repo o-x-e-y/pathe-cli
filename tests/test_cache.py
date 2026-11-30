@@ -22,7 +22,7 @@ def test_expiry(tmp_path):
     path = cache._path("http://x/2")
     old = time.time() - 120
     os.utime(path, (old, old))
-    assert cache.get("http://x/2", 60) is None      # older than the TTL
+    assert cache.get("http://x/2", 60) is None  # older than the TTL
     assert cache.get("http://x/2", 300) == {"a": 1}  # still inside a longer one
 
 
@@ -84,8 +84,8 @@ def test_unwritable_home_disables_caching_instead_of_crashing(tmp_path, monkeypa
     try:
         cache = Cache()
         assert cache.enabled is False
-        cache.set("http://x/9", {"a": 1})           # must not raise
+        cache.set("http://x/9", {"a": 1})  # must not raise
         assert cache.get("http://x/9", 60) is None
-        assert cache.clear() == 0                    # must not raise either
+        assert cache.clear() == 0  # must not raise either
     finally:
         (tmp_path / "nope").chmod(0o700)
