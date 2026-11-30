@@ -1,7 +1,12 @@
 # pathe-cli
 
-Read-only CLI for the public Pathé Nederland programme API. Prints Markdown you
-can paste somewhere.
+**What's on at Pathé, without the app.** `pathe` reads the public programme of
+every Pathé cinema in the Netherlands. It prints a day's programme, when and
+where a film plays, and the strands that are easy to miss: In the Picture,
+Pride Night, classics, ladies' night and opera. It also lists what's new and
+what's coming soon. You can filter by cinema or by start and end time, and add
+booking links. The output is Markdown you can paste into a chat or a note. No
+account, no key: it reads the programme and never books.
 
 ```
 $ pathe arthouse -c helmond --days 21
@@ -23,9 +28,9 @@ $ pathe arthouse -c helmond --days 21
 | `pathe programme [date]` | the day's programme |
 | `pathe film <titel>` | when and at what times one film plays |
 | `pathe where <titel>` | which cinemas play it at all — one request |
-| `pathe arthouse` | the In the Picture strand (zo/ma, ~19:00, wisselt per twee weken) |
-| `pathe pride` | Pride Night (woensdag, ~maandelijks) |
-| `pathe classics` | heruitgaves — they play briefly, so they get their own list |
+| `pathe arthouse` | the In the Picture strand (Sunday and Monday, ~19:00, changes every two weeks) |
+| `pathe pride` | Pride Night (Wednesdays, about monthly) |
+| `pathe classics` | re-releases: they play briefly, so they get their own list |
 | `pathe tagged <tag>` | any other strand: `ladiesnight`, `horrornight`, `operaencore`, ... |
 | `pathe new` | what Pathé flags as new (roughly the last week's releases), next 7 days |
 | `pathe upcoming` | coming soon |

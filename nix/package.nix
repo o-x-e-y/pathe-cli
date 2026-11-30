@@ -28,7 +28,7 @@ python3Packages.buildPythonApplication {
   pythonImportsCheck = [ "pathe" ];
 
   meta = {
-    description = "Read-only CLI for the public Pathé Nederland programme API";
+    description = "What's on at Pathé cinemas in the Netherlands, from the terminal: programmes, showtimes and special strands";
     longDescription = ''
       Queries www.pathe.nl's public JSON API for cinema programmes, showtimes,
       and the Arthouse / Pride Night / Classics strands. No API key and no

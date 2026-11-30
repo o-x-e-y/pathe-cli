@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pathe-cli"
 version = "0.1.0"
-description = "Read-only CLI for the public Pathé Nederland programme API"
+description = "What's on at Pathé cinemas in the Netherlands, from the terminal: programmes, showtimes and special strands"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
