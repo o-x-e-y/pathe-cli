@@ -9,6 +9,7 @@ from pathe import cli
 
 # ---------------------------------------------------------------- date parsing
 
+
 def test_iso_date_passes_through():
     assert cli._parse_date("2026-09-13") == "2026-09-13"
 
@@ -30,26 +31,32 @@ def test_empty_means_today():
     assert cli._parse_date(None) == dt.date.today().isoformat()
 
 
-@pytest.mark.parametrize("value, today, expected", [
-    ("20", "2026-10-05", "2026-10-20"),
-    ("5", "2026-10-05", "2026-10-05"),
-    ("08", "2026-10-19", "2026-11-08"),
-    ("3", "2026-12-19", "2027-01-03"),
-    ("11-01", "2026-10-05", "2026-11-01"),
-    ("10-05", "2026-10-05", "2026-10-05"),
-    ("01-15", "2026-11-20", "2027-01-15"),
-    ("1-5", "2026-11-20", "2027-01-05"),
-])
+@pytest.mark.parametrize(
+    "value, today, expected",
+    [
+        ("20", "2026-10-05", "2026-10-20"),
+        ("5", "2026-10-05", "2026-10-05"),
+        ("08", "2026-10-19", "2026-11-08"),
+        ("3", "2026-12-19", "2027-01-03"),
+        ("11-01", "2026-10-05", "2026-11-01"),
+        ("10-05", "2026-10-05", "2026-10-05"),
+        ("01-15", "2026-11-20", "2027-01-15"),
+        ("1-5", "2026-11-20", "2027-01-05"),
+    ],
+)
 def test_short_dates_mean_the_next_such_date(value, today, expected):
     assert cli._parse_date(value, dt.date.fromisoformat(today)) == expected
 
 
-@pytest.mark.parametrize("value, today", [
-    ("31", "2026-11-05"),
-    ("30", "2026-01-31"),
-    ("02-30", "2026-01-01"),
-    ("13-09", "2026-01-01"),
-])
+@pytest.mark.parametrize(
+    "value, today",
+    [
+        ("31", "2026-11-05"),
+        ("30", "2026-01-31"),
+        ("02-30", "2026-01-01"),
+        ("13-09", "2026-01-01"),
+    ],
+)
 def test_short_dates_that_do_not_exist_are_rejected(value, today):
     import argparse
 
@@ -57,10 +64,13 @@ def test_short_dates_that_do_not_exist_are_rejected(value, today):
         cli._parse_date(value, dt.date.fromisoformat(today))
 
 
-@pytest.mark.parametrize("value, hint", [
-    ("31-10", "bedoel je 2026-10-31?"),
-    ("13-09-2026", "bedoel je 2026-09-13?"),
-])
+@pytest.mark.parametrize(
+    "value, hint",
+    [
+        ("31-10", "bedoel je 2026-10-31?"),
+        ("13-09-2026", "bedoel je 2026-09-13?"),
+    ],
+)
 def test_day_month_order_gets_a_suggestion(value, hint):
     import argparse
 
@@ -86,6 +96,7 @@ def test_bad_date_is_rejected_with_a_useful_message():
 
 
 # ------------------------------------------------------------------- arg parse
+
 
 def test_parser_defaults():
     args = cli.parse_args(["programme"])
@@ -115,6 +126,7 @@ def test_no_command_prints_help_and_fails():
 
 
 # ----------------------------------------------------------------- end to end
+
 
 @pytest.fixture
 def fake(monkeypatch):
@@ -183,12 +195,16 @@ def test_classics_alias(fake, capsys):
 
 
 def test_tagged_accepts_a_friendly_alias(fake, capsys):
-    code, out = run(["tagged", "arthouse", "-c", "helmond", "--days", "3", "--from", SUNDAY], capsys)
+    code, out = run(
+        ["tagged", "arthouse", "-c", "helmond", "--days", "3", "--from", SUNDAY], capsys
+    )
     assert code == 0 and "In the Picture" in out
 
 
 def test_tagged_accepts_a_raw_tag(fake, capsys):
-    code, out = run(["tagged", "ladiesnight", "-c", "helmond", "--days", "3", "--from", SUNDAY], capsys)
+    code, out = run(
+        ["tagged", "ladiesnight", "-c", "helmond", "--days", "3", "--from", SUNDAY], capsys
+    )
     assert code == 0 and "Ladies Night" in out
 
 
@@ -275,9 +291,17 @@ def test_cinemas_and_favorites_together_is_an_error(client):
 
 # ------------------------------------------------------------------ time flags
 
-@pytest.mark.parametrize("value, minutes", [
-    ("19:00", 19 * 60), ("9:30", 9 * 60 + 30), ("19", 19 * 60), ("0:00", 0), ("24:00", 24 * 60),
-])
+
+@pytest.mark.parametrize(
+    "value, minutes",
+    [
+        ("19:00", 19 * 60),
+        ("9:30", 9 * 60 + 30),
+        ("19", 19 * 60),
+        ("0:00", 0),
+        ("24:00", 24 * 60),
+    ],
+)
 def test_parse_time(value, minutes):
     assert cli._parse_time(value) == dt.timedelta(minutes=minutes)
 
@@ -299,8 +323,13 @@ def test_bad_time_is_a_usage_error(fake, capsys):
 
 
 SCREENING_COMMANDS = [
-    ["programme"], ["film", "dune"], ["tagged", "classics"], ["arthouse"], ["pride"],
-    ["classics"], ["new"],
+    ["programme"],
+    ["film", "dune"],
+    ["tagged", "classics"],
+    ["arthouse"],
+    ["pride"],
+    ["classics"],
+    ["new"],
 ]
 
 
@@ -314,10 +343,17 @@ def test_screening_flags_on_every_screening_command(command):
     assert plain.links is False and plain.starts_after is None and plain.ends_before is None
 
 
-@pytest.mark.parametrize("command", [
-    ["where", "dune"], ["upcoming"], ["search", "dune"], ["cinemas"], ["info", "dune"],
-    ["cinema", "helmond"],
-])
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["where", "dune"],
+        ["upcoming"],
+        ["search", "dune"],
+        ["cinemas"],
+        ["info", "dune"],
+        ["cinema", "helmond"],
+    ],
+)
 def test_screening_flags_are_rejected_where_there_are_no_screenings(command):
     with pytest.raises(SystemExit):
         cli.parse_args([*command, "--links"])
@@ -328,14 +364,27 @@ def test_new_defaults_to_a_week():
 
 
 def test_programme_links_and_window_end_to_end(fake, capsys):
-    code, out = run(["programme", SUNDAY, "-c", "helmond", "--links", "--starts-after", "19:00",
-                     "--ends-before", "23:00"], capsys)
+    code, out = run(
+        [
+            "programme",
+            SUNDAY,
+            "-c",
+            "helmond",
+            "--links",
+            "--starts-after",
+            "19:00",
+            "--ends-before",
+            "23:00",
+        ],
+        capsys,
+    )
     assert code == 0
     assert "https://s.pathe.nl/" in out and "10:30–" not in out and "21:15–23:21" not in out
     assert "buiten het tijdvenster" in out
 
 
 # ------------------------------------------------------------------------ json
+
 
 def test_json_flag_parses_on_either_side():
     assert cli.parse_args(["--json", "programme"]).json is True
@@ -352,12 +401,24 @@ def test_json_flag_before_the_subcommand_survives(fake, capsys):
     assert json.loads(before)["date"] == SUNDAY
 
 
-@pytest.mark.parametrize("argv", [
-    ["cinemas"], ["cinema", "helmond"], ["programme", SUNDAY], ["film", "fuori", "--from", SUNDAY],
-    ["where", "leviticus"], ["tagged", "classics", "--from", SUNDAY], ["arthouse", "--from", SUNDAY],
-    ["pride", "--from", SUNDAY], ["classics", "--from", SUNDAY], ["new", "--from", SUNDAY],
-    ["upcoming"], ["search", "dune"], ["info", "spider-man"],
-])
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["cinemas"],
+        ["cinema", "helmond"],
+        ["programme", SUNDAY],
+        ["film", "fuori", "--from", SUNDAY],
+        ["where", "leviticus"],
+        ["tagged", "classics", "--from", SUNDAY],
+        ["arthouse", "--from", SUNDAY],
+        ["pride", "--from", SUNDAY],
+        ["classics", "--from", SUNDAY],
+        ["new", "--from", SUNDAY],
+        ["upcoming"],
+        ["search", "dune"],
+        ["info", "spider-man"],
+    ],
+)
 def test_every_command_speaks_json(argv, fake, capsys):
     import json
 
@@ -374,6 +435,7 @@ def test_errors_stay_on_stderr_in_json_mode(fake, capsys):
 
 
 # ---------------------------------------------------------------- info, cinema
+
 
 def test_info_command(fake, capsys):
     code, out = run(["info", "spider-man"], capsys)

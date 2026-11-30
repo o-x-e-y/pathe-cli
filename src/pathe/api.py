@@ -126,6 +126,7 @@ class PatheClient:
         Returns a dict keyed by the triple. Failures are dropped rather than
         raised: one dead title should not lose a whole evening's programme.
         """
+
         async def one(triple):
             try:
                 return triple, await self.showtimes(*triple)

@@ -257,8 +257,18 @@ async def test_where_keeps_the_cinema_list_tight(client):
 # ------------------------------------------------------------------------ JSON
 
 SCREENING_KEYS = ["date", "start", "end", "hall", "formats", "version", "notes", "booking_url"]
-FILM_KEYS = ["slug", "title", "url", "runtime_min", "rating", "genres", "directors", "strands",
-             "release", "coming_soon"]
+FILM_KEYS = [
+    "slug",
+    "title",
+    "url",
+    "runtime_min",
+    "rating",
+    "genres",
+    "directors",
+    "strands",
+    "release",
+    "coming_soon",
+]
 
 
 async def test_programme_json_carries_the_same_data(client):
@@ -294,8 +304,9 @@ async def test_empty_results_are_valid_json_with_empty_lists(client):
 
     got = json.loads(await queries.tagged(client, "pridenight", [CINEMA], [SUNDAY], as_json=True))
     assert got["cinemas"][0]["films"] == []
-    missing = json.loads(await queries.film_showtimes(client, "zzzzzz", [CINEMA], [SUNDAY],
-                                                      as_json=True))
+    missing = json.loads(
+        await queries.film_showtimes(client, "zzzzzz", [CINEMA], [SUNDAY], as_json=True)
+    )
     assert missing["film"] is None and missing["cinemas"] == [] and missing["also_found"] == []
     where = json.loads(await queries.where(client, "zzzzzz", FOUR, WEEK, as_json=True))
     assert where["film"] is None and where["mine"] == [] and where["elsewhere"] == []
@@ -334,6 +345,7 @@ async def test_upcoming_search_and_cinemas_json(client):
 
 # ------------------------------------------------------------- links and times
 
+
 async def test_links_put_the_booking_url_on_each_row(client):
     out = await queries.programme(client, [CINEMA], SUNDAY, links=True)
     rows = [line for line in out.splitlines() if line.startswith("  ")]
@@ -354,17 +366,23 @@ async def test_no_time_window_changes_nothing(client):
     """The defaults filter nothing, so the note has no window count and the
     output is the one without the arguments."""
     plain = await queries.programme(client, [CINEMA], SUNDAY)
-    assert plain == await queries.programme(client, [CINEMA], SUNDAY,
-                                            starts_after=None, ends_before=None)
+    assert plain == await queries.programme(
+        client, [CINEMA], SUNDAY, starts_after=None, ends_before=None
+    )
     assert "tijdvenster" not in plain
 
 
 async def test_film_applies_the_time_window_though_it_does_not_filter_titles(client):
     import datetime as dt
 
-    out = await queries.film_showtimes(client, "pressure", [CINEMA], [SUNDAY, MONDAY],
-                                       starts_after=dt.timedelta(hours=18),
-                                       ends_before=dt.timedelta(hours=23))
+    out = await queries.film_showtimes(
+        client,
+        "pressure",
+        [CINEMA],
+        [SUNDAY, MONDAY],
+        starts_after=dt.timedelta(hours=18),
+        ends_before=dt.timedelta(hours=23),
+    )
     assert "21:00–23:00" in out and "20:30–22:30" in out
     assert "10:30–" not in out
     assert "_gefilterd: 3 voorstellingen buiten het tijdvenster_" in out
@@ -373,13 +391,20 @@ async def test_film_applies_the_time_window_though_it_does_not_filter_titles(cli
 async def test_tagged_takes_links_and_the_window(client):
     import datetime as dt
 
-    out = await queries.tagged(client, "in-the-picture", [CINEMA], [SUNDAY, MONDAY], links=True,
-                               ends_before=dt.timedelta(hours=21))
+    out = await queries.tagged(
+        client,
+        "in-the-picture",
+        [CINEMA],
+        [SUNDAY, MONDAY],
+        links=True,
+        ends_before=dt.timedelta(hours=21),
+    )
     assert "Fuori" in out and "https://s.pathe.nl/" in out
     assert "Primavera" not in out, "19:00-21:10 ends after 21:00"
 
 
 # ------------------------------------------------------------------------- new
+
 
 async def test_new_lists_only_the_titles_pathe_flags_new(client):
     out = await queries.new(client, [CINEMA], [SUNDAY, MONDAY])
@@ -401,11 +426,13 @@ async def test_new_json(client):
     got = json.loads(await queries.new(client, [CINEMA], [SUNDAY], as_json=True))
     assert got["strand"] == "Nieuw"
     assert {f["film"]["slug"] for f in got["cinemas"][0]["films"]} == {
-        "by-any-means-52350", "f-ck-de-familie-50315",
+        "by-any-means-52350",
+        "f-ck-de-familie-50315",
     }
 
 
 # ------------------------------------------------------------------------ info
+
 
 class ShowClient(FakeClient):
     """Serves one hand-made `/api/show` payload for whatever slug is asked."""
@@ -452,8 +479,11 @@ async def test_info_falls_back_to_the_first_trailer(client):
 
 
 async def test_info_strips_synopsis_markup_and_shows_a_different_original_title():
-    payload = {"synopsis": "<p>Een <em>held</em> &amp; zijn hond.</p>",
-               "originalTitle": "Brand New Day", "trailers": []}
+    payload = {
+        "synopsis": "<p>Een <em>held</em> &amp; zijn hond.</p>",
+        "originalTitle": "Brand New Day",
+        "trailers": [],
+    }
     out = await queries.film_info(ShowClient(payload), "spider-man")
     assert "Een held & zijn hond." in out
     assert "originele titel: Brand New Day" in out
@@ -478,8 +508,13 @@ async def test_info_json(client):
 
     spider = json.loads(await queries.film_info(client, "spider-man", as_json=True))
     assert list(spider) == ["query", "film", "details", "also_found"]
-    assert list(spider["details"]) == ["cast", "original_title", "content_warnings", "synopsis",
-                                       "trailer_url"]
+    assert list(spider["details"]) == [
+        "cast",
+        "original_title",
+        "content_warnings",
+        "synopsis",
+        "trailer_url",
+    ]
     assert spider["details"]["content_warnings"] == ["Geweld", "Angst", "Grof taalgebruik"]
     assert spider["details"]["original_title"] is None
     other = json.loads(await queries.film_info(client, "the", as_json=True))
@@ -488,6 +523,7 @@ async def test_info_json(client):
 
 
 # ---------------------------------------------------------------------- cinema
+
 
 class CinemasClient(FakeClient):
     def __init__(self, payload):
@@ -501,8 +537,11 @@ class CinemasClient(FakeClient):
 async def test_cinema_info_prints_the_practical_details(client):
     out = await queries.cinema_info(client, CINEMA)
     lines = out.splitlines()
-    assert lines[:3] == ["# Pathé Helmond", "Frans Joseph van Thielpark 5, 5707 BX Helmond",
-                         "6 zalen · 1075 stoelen"]
+    assert lines[:3] == [
+        "# Pathé Helmond",
+        "Frans Joseph van Thielpark 5, 5707 BX Helmond",
+        "6 zalen · 1075 stoelen",
+    ]
     assert "kaart: https://maps.google.com/maps?cid=8794382929596725660" in out
     assert "**Parkeren**" in out and "Tarief: € 2,50" in out and "<" not in out
     assert "Welkom bij" not in out, "the marketing description is skipped"
@@ -513,10 +552,19 @@ async def test_cinema_info_with_several_theaters_and_accessibility():
     """hasPmrService is set here to show it stays out even when true."""
     raw = {**load("cinemas.json")[0], "hasPmrService": True, "googleMyBusinessUrl": None}
     raw["theaters"] = [
-        {"name": "Zaal Noord", "addressLine1": "Straat 1", "addressZip": "1000 AA",
-         "addressCity": "Stad"},
-        {"name": "Zaal Zuid", "addressLine1": "Laan 2", "addressLine2": "achterom",
-         "addressZip": "1000 AB", "addressCity": "Stad"},
+        {
+            "name": "Zaal Noord",
+            "addressLine1": "Straat 1",
+            "addressZip": "1000 AA",
+            "addressCity": "Stad",
+        },
+        {
+            "name": "Zaal Zuid",
+            "addressLine1": "Laan 2",
+            "addressLine2": "achterom",
+            "addressZip": "1000 AB",
+            "addressCity": "Stad",
+        },
     ]
     raw["services"] = [{"label": "Rolstoel", "description": "<p>Lift</p>", "isAccessibility": True}]
     out = await queries.cinema_info(CinemasClient([raw]), raw["slug"])

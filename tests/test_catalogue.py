@@ -175,9 +175,11 @@ def test_parse_screenings_keeps_the_booking_url_and_full_datetimes():
 
 def test_an_end_after_midnight_keeps_its_date():
     """`end` alone says 00:40; only the full datetime says it is tomorrow."""
-    (late,) = parse_screenings([
-        {"time": "2026-09-13 22:00:00", "endTime": "2026-09-14 00:40:00", "refCmd": "u"},
-    ])
+    (late,) = parse_screenings(
+        [
+            {"time": "2026-09-13 22:00:00", "endTime": "2026-09-14 00:40:00", "refCmd": "u"},
+        ]
+    )
     assert late.end == "00:40"
     assert late.ends_at.isoformat() == "2026-09-14T00:40:00"
 

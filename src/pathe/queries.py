@@ -25,8 +25,18 @@ async def _resolve(cells_by_cinema, client):
     return flat
 
 
-async def _screened(client, catalogue, cinemas, dates, keep, *, include_dubs, include_kids,
-                    starts_after, ends_before):
+async def _screened(
+    client,
+    catalogue,
+    cinemas,
+    dates,
+    keep,
+    *,
+    include_dubs,
+    include_kids,
+    starts_after,
+    ends_before,
+):
     """`{cinema: [cell, ...]}` for the cells `keep` picks, with screenings.
 
     Matrix, then the dub/kids filters, then the showtimes fanout for what is
@@ -42,9 +52,12 @@ async def _screened(client, catalogue, cinemas, dates, keep, *, include_dubs, in
         dropped.dubs.extend(removed.dubs)
         dropped.kids.extend(removed.kids)
     flat = await _resolve(grouped, client)
-    dropped.outside_window = filters.window(flat, starts_after=starts_after,
-                                            ends_before=ends_before)
-    return {cinema: [c for c in group if c.screenings] for cinema, group in grouped.items()}, dropped
+    dropped.outside_window = filters.window(
+        flat, starts_after=starts_after, ends_before=ends_before
+    )
+    return {
+        cinema: [c for c in group if c.screenings] for cinema, group in grouped.items()
+    }, dropped
 
 
 def _cinema_names(cinemas_payload):
@@ -81,14 +94,30 @@ async def find_film(client, query, limit=10, *, as_json=False):
     return render.to_json(result) if as_json else render.search(result)
 
 
-async def programme(client, cinemas, date, *, include_dubs=False, include_kids=False,
-                    links=False, starts_after=None, ends_before=None, as_json=False):
+async def programme(
+    client,
+    cinemas,
+    date,
+    *,
+    include_dubs=False,
+    include_kids=False,
+    links=False,
+    starts_after=None,
+    ends_before=None,
+    as_json=False,
+):
     catalogue = await _catalogue(client)
     names = _cinema_names(await client.cinemas())
     grouped, dropped = await _screened(
-        client, catalogue, cinemas, [date], lambda c: True,
-        include_dubs=include_dubs, include_kids=include_kids,
-        starts_after=starts_after, ends_before=ends_before,
+        client,
+        catalogue,
+        cinemas,
+        [date],
+        lambda c: True,
+        include_dubs=include_dubs,
+        include_kids=include_kids,
+        starts_after=starts_after,
+        ends_before=ends_before,
     )
     result = {
         "date": date,
@@ -98,22 +127,44 @@ async def programme(client, cinemas, date, *, include_dubs=False, include_kids=F
     return render.to_json(result) if as_json else render.programme(result, links=links)
 
 
-async def film_showtimes(client, query, cinemas, dates, *, include_dubs=True, include_kids=True,
-                         links=False, starts_after=None, ends_before=None, as_json=False):
+async def film_showtimes(
+    client,
+    query,
+    cinemas,
+    dates,
+    *,
+    include_dubs=True,
+    include_kids=True,
+    links=False,
+    starts_after=None,
+    ends_before=None,
+    as_json=False,
+):
     """Times for one film. Filters default to *off* here: if you asked for a
     specific title by name you meant that title, dub or not. The time window
     still applies when given -- that is a question about the evening, not the film."""
     catalogue = await _catalogue(client)
     names = _cinema_names(await client.cinemas())
     hits = catalogue.search(query)
-    result = {"query": query, "film": None, "cinemas": [], "filtered": filters.Filtered(),
-              "also_found": []}
+    result = {
+        "query": query,
+        "film": None,
+        "cinemas": [],
+        "filtered": filters.Filtered(),
+        "also_found": [],
+    }
     if hits:
         film = hits[0]
         grouped, dropped = await _screened(
-            client, catalogue, cinemas, dates, lambda c: c.film.slug == film.slug,
-            include_dubs=include_dubs, include_kids=include_kids,
-            starts_after=starts_after, ends_before=ends_before,
+            client,
+            catalogue,
+            cinemas,
+            dates,
+            lambda c: c.film.slug == film.slug,
+            include_dubs=include_dubs,
+            include_kids=include_kids,
+            starts_after=starts_after,
+            ends_before=ends_before,
         )
         result.update(
             film=film,
@@ -137,9 +188,17 @@ async def where(client, query, mine, dates, *, only_favorites=False, as_json=Fal
     """
     catalogue = await _catalogue(client)
     hits = catalogue.search(query)
-    result = {"query": query, "film": None, "cinema_count": 0, "total_cinemas": 0,
-              "only_favorites": only_favorites, "mine": [], "missing": [], "elsewhere": [],
-              "also_found": []}
+    result = {
+        "query": query,
+        "film": None,
+        "cinema_count": 0,
+        "total_cinemas": 0,
+        "only_favorites": only_favorites,
+        "mine": [],
+        "missing": [],
+        "elsewhere": [],
+        "also_found": [],
+    }
     if not hits:
         return render.to_json(result) if as_json else render.where(result)
     film = hits[0]
@@ -168,14 +227,32 @@ async def where(client, query, mine, dates, *, only_favorites=False, as_json=Fal
     return render.to_json(result) if as_json else render.where(result)
 
 
-async def _strand(client, label, keep, cinemas, dates, *, include_dubs, include_kids,
-                  links, starts_after, ends_before, as_json):
+async def _strand(
+    client,
+    label,
+    keep,
+    cinemas,
+    dates,
+    *,
+    include_dubs,
+    include_kids,
+    links,
+    starts_after,
+    ends_before,
+    as_json,
+):
     catalogue = await _catalogue(client)
     names = _cinema_names(await client.cinemas())
     grouped, dropped = await _screened(
-        client, catalogue, cinemas, dates, keep,
-        include_dubs=include_dubs, include_kids=include_kids,
-        starts_after=starts_after, ends_before=ends_before,
+        client,
+        catalogue,
+        cinemas,
+        dates,
+        keep,
+        include_dubs=include_dubs,
+        include_kids=include_kids,
+        starts_after=starts_after,
+        ends_before=ends_before,
     )
     result = {
         "strand": label,
@@ -185,25 +262,62 @@ async def _strand(client, label, keep, cinemas, dates, *, include_dubs, include_
     return render.to_json(result) if as_json else render.strand(result, links=links)
 
 
-async def tagged(client, tag, cinemas, dates, *, include_dubs=False, include_kids=False,
-                 links=False, starts_after=None, ends_before=None, as_json=False):
+async def tagged(
+    client,
+    tag,
+    cinemas,
+    dates,
+    *,
+    include_dubs=False,
+    include_kids=False,
+    links=False,
+    starts_after=None,
+    ends_before=None,
+    as_json=False,
+):
     """Every screening carrying `tag` in the window -- the Arthouse, Pride
     Night and Classics view, and anything else Pathé tags."""
     return await _strand(
-        client, tagmod.STRANDS.get(tag, tag), lambda c: tag in c.tags, cinemas, dates,
-        include_dubs=include_dubs, include_kids=include_kids, links=links,
-        starts_after=starts_after, ends_before=ends_before, as_json=as_json,
+        client,
+        tagmod.STRANDS.get(tag, tag),
+        lambda c: tag in c.tags,
+        cinemas,
+        dates,
+        include_dubs=include_dubs,
+        include_kids=include_kids,
+        links=links,
+        starts_after=starts_after,
+        ends_before=ends_before,
+        as_json=as_json,
     )
 
 
-async def new(client, cinemas, dates, *, include_dubs=False, include_kids=False,
-              links=False, starts_after=None, ends_before=None, as_json=False):
+async def new(
+    client,
+    cinemas,
+    dates,
+    *,
+    include_dubs=False,
+    include_kids=False,
+    links=False,
+    starts_after=None,
+    ends_before=None,
+    as_json=False,
+):
     """Screenings of the titles Pathé flags `isNew` -- in practice, released
     in roughly the last week, which is why the CLI defaults to seven days."""
     return await _strand(
-        client, "Nieuw", lambda c: c.film.is_new, cinemas, dates,
-        include_dubs=include_dubs, include_kids=include_kids, links=links,
-        starts_after=starts_after, ends_before=ends_before, as_json=as_json,
+        client,
+        "Nieuw",
+        lambda c: c.film.is_new,
+        cinemas,
+        dates,
+        include_dubs=include_dubs,
+        include_kids=include_kids,
+        links=links,
+        starts_after=starts_after,
+        ends_before=ends_before,
+        as_json=as_json,
     )
 
 
@@ -212,10 +326,7 @@ async def upcoming(client, limit=25, *, include_dubs=False, include_kids=False, 
     one request, no fanout."""
     catalogue = await _catalogue(client)
     pending = catalogue.upcoming()
-    kept = [
-        f for f in pending
-        if (include_dubs or not filters.is_dub(f.title))
-    ][:limit]
+    kept = [f for f in pending if (include_dubs or not filters.is_dub(f.title))][:limit]
     dropped = filters.Filtered(
         dubs=[f.title for f in pending if not include_dubs and filters.is_dub(f.title)]
     )
@@ -235,14 +346,16 @@ async def film_info(client, query, *, as_json=False):
         show = await client.show(film.slug)
         if isinstance(show, dict) and show:
             trailers = show.get("trailers") or []
-            trailer = next((t for t in trailers if t.get("language") == "nl"),
-                           trailers[0] if trailers else {})
+            trailer = next(
+                (t for t in trailers if t.get("language") == "nl"), trailers[0] if trailers else {}
+            )
             original = (show.get("originalTitle") or "").strip()
             result["details"] = {
                 "cast": [a.strip() for a in (show.get("actors") or "").split(",") if a.strip()],
                 "original_title": original if original and original != film.title else None,
-                "content_warnings": [c["description"] for c in show.get("cinechecks") or []
-                                     if c.get("description")],
+                "content_warnings": [
+                    c["description"] for c in show.get("cinechecks") or [] if c.get("description")
+                ],
                 "synopsis": render.plain_text(show.get("synopsis")),
                 "trailer_url": trailer.get("externalId") or None,
             }

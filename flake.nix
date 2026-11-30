@@ -1,5 +1,5 @@
 {
-  description = "Read-only CLI for the public Pathé Nederland programme API";
+  description = "What's on at Pathé cinemas in the Netherlands, from the terminal: programmes, showtimes and special strands";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

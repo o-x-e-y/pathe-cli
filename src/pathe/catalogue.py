@@ -20,8 +20,8 @@ class Film:
     genres: tuple = ()
     rating: str = ""
     directors: tuple = ()
-    strand: str = ""       # `type` in the API: Classics, Ballet, Music, ...
-    label: str = ""        # `label`: e.g. "In The Picture"
+    strand: str = ""  # `type` in the API: Classics, Ballet, Music, ...
+    label: str = ""  # `label`: e.g. "In The Picture"
     release: str = ""
     coming_soon: bool = False
     upcoming_order: int | None = None
